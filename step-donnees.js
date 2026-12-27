@@ -588,28 +588,20 @@ const legRond = (c, t) => `<span><i class="rond" style="background:${c}"></i>${t
 const legOvale = (tr, t) => `<span><i style="width:10px;height:14px;border-radius:50%;border:2px ${tr} currentColor"></i>${t}</span>`;
 const LEG_PAS = `<div class="legende" style="justify-content:center">${legRond("var(--pD)","D")}${legRond("var(--pG)","G")}${legOvale("dashed","en l’air")}${legOvale("solid","touche sans poids")}</div>`;
 function svgPas(p, w){
-  const W = w || 200;
-  const prof = !!p.profil;
-  let s = `<svg viewBox="0 0 200 120" width="${W}" role="img" aria-label="Placement des pieds : ${esc(p.nom)}" class="svgpas">`;
-  s += `<text x="4" y="13" class="sv-l">↑ côté sono</text>`;
-  s += `<rect x="50" y="45" width="100" height="30" rx="4" class="sv-step"/>`;
-  if(prof){ s += `<path d="M150 108 l18 0 m-6 -5 l6 5 l-6 5" class="sv-ar"/><text x="148" y="111" class="sv-l" text-anchor="end">regard</text>`; }
-  else { s += `<path d="M176 112 l0 -16 m-5 6 l5 -6 l5 6" class="sv-ar"/><text x="171" y="115" class="sv-l" text-anchor="end">regard</text>`; }
-  const map = {};
-  p.pos.forEach(q => { const k = q[1]+q[2]+"_"+q[3]+"_"+(q[4]||""); (map[k] = map[k] || {f:q[1],x:q[2],y:q[3],m:q[4]||"",t:[]}).t.push(q[0]); });
-  Object.values(map).forEach(o => {
-    const col = o.f === "D" ? "var(--pD)" : "var(--pG)";
-    if(o.m === "e") s += `<ellipse cx="${o.x}" cy="${o.y}" rx="5.5" ry="7.5" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
-    else if(o.m === "t") s += `<ellipse cx="${o.x}" cy="${o.y}" rx="5.5" ry="7.5" fill="var(--surface)" stroke="${col}" stroke-width="1.6"/>`;
-    else s += `<ellipse cx="${o.x}" cy="${o.y}" rx="5.5" ry="7.5" fill="${col}"/>`;
-    const lab = o.t.join("·");
-    const fill = o.m ? col : "#fff";
-    if(lab.length > 2){
-      const right = o.f === "D";
-      s += `<text x="${o.x + (right ? 8 : -8)}" y="${o.y+3}" text-anchor="${right ? "start" : "end"}" font-size="8" font-weight="700" fill="${col}">${lab}</text>`;
-    } else s += `<text x="${o.x}" y="${o.y+3}" text-anchor="middle" font-size="${lab.length > 1 ? 6.5 : 8}" font-weight="700" fill="${fill}">${lab}</text>`;
-  });
-  return s + `</svg>`;
+  const prof=!!p.profil, haut=p.pos.some(q=>q[3]<40), cy=haut?118:66, H=haut?198:176;
+  const X=x=>100+(x-100)*1.5, Y=y=>cy+(y-60)*1.8;
+  let s=`<svg viewBox="8 0 214 ${H}" width="${w||214}" role="img" aria-label="Placement des pieds : ${esc(p.nom)}" class="svgpas">`;
+  s+=`<text x="12" y="16" style="font-size:16px" fill="currentColor">↑ côté sono</text><rect x="${X(50)}" y="${cy-27}" width="150" height="54" rx="6" class="sv-step"/>`;
+  s+=prof?`<path d="M190 ${H-11} l24 0 m-8 -7 l8 7 l-8 7" class="sv-ar" style="stroke-width:2"/><text x="185" y="${H-6}" text-anchor="end" style="font-size:16px" fill="currentColor">regard</text>`
+         :`<path d="M212 ${H-4} l0 -24 m-7 8 l7 -8 l7 8" class="sv-ar" style="stroke-width:2"/><text x="201" y="${H-6}" text-anchor="end" style="font-size:16px" fill="currentColor">regard</text>`;
+  const m={};let etq='';p.pos.forEach(q=>{const k=q.slice(1).join('_');(m[k]=m[k]||{f:q[1],x:X(q[2]),y:Y(q[3]),m:q[4]||'',t:[]}).t.push(q[0])});
+  Object.values(m).forEach(o=>{const c=o.f==='D'?'var(--pD)':'var(--pG)',l=o.t.join('·');
+    s+=`<ellipse cx="${o.x}" cy="${o.y}" rx="${o.m?10:11}" ry="${o.m?14:15}" fill="${o.m==='e'?'none':o.m?'var(--surface)':c}" ${o.m?`stroke="${c}" stroke-width="2.4"`:''} ${o.m==='e'?'stroke-dasharray="5 3"':''}/>`;
+    if(l.length>2){const d=o.f==='D',w=l.length*8,x0=d?o.x-9:o.x+9-w,gene=Object.values(m).some(q=>q!==o&&q.x+11>x0&&q.x-11<x0+w&&q.y+15>o.y-32&&q.y-15<o.y-16);
+      const h='font-size="16" font-weight="700" stroke="var(--surface,#fff)" stroke-width="4" stroke-linejoin="round" style="paint-order:stroke"';
+      etq+=gene?`<text x="${o.x+(d?15:-15)}" y="${o.y+6}" text-anchor="${d?'start':'end'}" ${h} fill="${c}">${l}</text>`:`<text x="${o.x+(d?-9:9)}" y="${o.y-18}" text-anchor="${d?'start':'end'}" ${h} fill="${c}">${l}</text>`;}
+    else s+=`<text x="${o.x}" y="${o.y+6}" text-anchor="middle" font-size="${l.length>1?14:18}" font-weight="700" fill="${o.m?c:'#fff'}">${l}</text>`;});
+  return s+etq+'</svg>';
 }
 function svgSalle(){
   let s = `<svg viewBox="0 0 340 210" class="svgw" role="img" aria-label="Disposition des 35 steps en quinconce">`;
