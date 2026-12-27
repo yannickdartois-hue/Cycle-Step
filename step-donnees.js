@@ -583,14 +583,18 @@ const SOURCES = [
 const pasById = id => PAS.find(p => p.id === id);
 
 /* ---------- SVG ---------- */
+/* Légendes sous les dessins (hors du SVG) : taille lisible, rien ne se chevauche */
+const legRond = (c, t) => `<span><i class="rond" style="background:${c}"></i>${t}</span>`;
+const legOvale = (tr, t) => `<span><i style="width:10px;height:14px;border-radius:50%;border:2px ${tr} currentColor"></i>${t}</span>`;
+const LEG_PAS = `<div class="legende" style="justify-content:center">${legRond("var(--pD)","D")}${legRond("var(--pG)","G")}${legOvale("dashed","en l’air")}${legOvale("solid","touche sans poids")}</div>`;
 function svgPas(p, w){
   const W = w || 200;
   const prof = !!p.profil;
   let s = `<svg viewBox="0 0 200 120" width="${W}" role="img" aria-label="Placement des pieds : ${esc(p.nom)}" class="svgpas">`;
-  s += `<text x="4" y="9" class="sv-l">↑ côté sono</text>`;
+  s += `<text x="4" y="13" class="sv-l">↑ côté sono</text>`;
   s += `<rect x="50" y="45" width="100" height="30" rx="4" class="sv-step"/>`;
   if(prof){ s += `<path d="M150 108 l18 0 m-6 -5 l6 5 l-6 5" class="sv-ar"/><text x="148" y="111" class="sv-l" text-anchor="end">regard</text>`; }
-  else { s += `<path d="M176 112 l0 -16 m-5 6 l5 -6 l5 6" class="sv-ar"/><text x="171" y="118" class="sv-l" text-anchor="end">regard</text>`; }
+  else { s += `<path d="M176 112 l0 -16 m-5 6 l5 -6 l5 6" class="sv-ar"/><text x="171" y="115" class="sv-l" text-anchor="end">regard</text>`; }
   const map = {};
   p.pos.forEach(q => { const k = q[1]+q[2]+"_"+q[3]+"_"+(q[4]||""); (map[k] = map[k] || {f:q[1],x:q[2],y:q[3],m:q[4]||"",t:[]}).t.push(q[0]); });
   Object.values(map).forEach(o => {
@@ -605,22 +609,19 @@ function svgPas(p, w){
       s += `<text x="${o.x + (right ? 8 : -8)}" y="${o.y+3}" text-anchor="${right ? "start" : "end"}" font-size="8" font-weight="700" fill="${col}">${lab}</text>`;
     } else s += `<text x="${o.x}" y="${o.y+3}" text-anchor="middle" font-size="${lab.length > 1 ? 6.5 : 8}" font-weight="700" fill="${fill}">${lab}</text>`;
   });
-  s += `<g class="sv-l"><circle cx="12" cy="104" r="4" fill="var(--pD)"/><text x="19" y="107">D</text><circle cx="33" cy="104" r="4" fill="var(--pG)"/><text x="40" y="107">G</text>`;
-  s += `<ellipse cx="12" cy="115" rx="3" ry="4" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/><text x="19" y="118">en l’air</text></g><g class="sv-l"><ellipse cx="104" cy="6" rx="3" ry="4" fill="none" stroke="currentColor"/><text x="110" y="9">touche sans poids</text></g>`;
   return s + `</svg>`;
 }
 function svgSalle(){
-  let s = `<svg viewBox="0 0 320 210" class="svgw" role="img" aria-label="Disposition des 35 steps en quinconce">`;
-  s += `<rect x="4" y="4" width="312" height="202" rx="6" class="sv-zone"/>`;
-  s += `<rect x="130" y="10" width="60" height="16" rx="3" class="sv-prof"/><text x="160" y="21" text-anchor="middle" class="sv-lw">Prof + sono</text>`;
+  let s = `<svg viewBox="0 0 340 210" class="svgw" role="img" aria-label="Disposition des 35 steps en quinconce">`;
+  s += `<rect x="4" y="4" width="332" height="202" rx="6" class="sv-zone"/>`;
+  s += `<rect x="105" y="10" width="110" height="20" rx="3" class="sv-prof"/><text x="160" y="25" text-anchor="middle" class="sv-lw">Prof + sono</text>`;
   for(let r=0;r<5;r++){ for(let c=0;c<7;c++){
     const x = 22 + c*40 + (r%2 ? 20 : 0), y = 46 + r*32;
     s += `<rect x="${x}" y="${y}" width="26" height="9" rx="2" class="sv-step"/>`;
     s += `<circle cx="${x+13}" cy="${y+17}" r="3.2" fill="var(--accent)"/>`;
   }}
-  s += `<text x="160" y="200" text-anchor="middle" class="sv-l">5 rangées de 7 en quinconce = 35 steps · ≈ 15 m × 11 m · 1 m de vide autour de chaque step</text>`;
-  s += `<path d="M300 46 l0 140" class="sv-dim"/><text x="306" y="120" class="sv-l" transform="rotate(90 306 120)">≈ 11 m</text>`;
-  return s + `</svg>`;
+  s += `<path d="M317 46 l0 140" class="sv-dim"/><text x="322" y="96" class="sv-l" transform="rotate(90 322 96)">≈ 11 m</text>`;
+  return s + `</svg><p class="small" style="text-align:center;margin:4px 0 0">5 rangées de 7 en quinconce = 35 steps · ≈ 15 m × 11 m · 1 m de vide autour de chaque step</p>`;
 }
 function svgRonde(){
   let s = `<svg viewBox="0 0 320 185" class="svgw" role="img" aria-label="5 rondes de 7 steps">`;
@@ -637,21 +638,20 @@ function svgRonde(){
   return s + `</svg><p class="small" style="text-align:center;margin:4px 0 0">5 rondes de 7 · chaque élève au bout droit de son step · traverse vers le step suivant, même sens pour toutes les rondes</p>`;
 }
 function svgBinome(){
-  let s = `<svg viewBox="0 0 320 150" class="svgw" role="img" aria-label="Organisation pratiquant et coach">`;
-  s += `<rect x="130" y="6" width="60" height="14" rx="3" class="sv-prof"/><text x="160" y="16" text-anchor="middle" class="sv-lw">Chrono + sono</text>`;
+  let s = `<svg viewBox="0 0 320 138" class="svgw" role="img" aria-label="Organisation pratiquant et coach">`;
+  s += `<rect x="97" y="6" width="126" height="20" rx="3" class="sv-prof"/><text x="160" y="21" text-anchor="middle" class="sv-lw">Chrono + sono</text>`;
   for(let r=0;r<3;r++){ for(let c=0;c<7;c++){
     const x = 18 + c*42, y = 36 + r*38, used = (c + r) % 2 === 0;
     s += `<rect x="${x}" y="${y}" width="28" height="9" rx="2" class="${used ? "sv-step" : "sv-step off"}"/>`;
     if(used){ s += `<circle cx="${x+14}" cy="${y+18}" r="4" fill="var(--pD)"/><circle cx="${x+34}" cy="${y+18}" r="4" fill="var(--pG)"/>`; }
   }}
-  s += `<g class="sv-l"><circle cx="20" cy="146" r="4" fill="var(--pD)"/><text x="27" y="149">pratiquant</text><circle cx="90" cy="146" r="4" fill="var(--pG)"/><text x="97" y="149">coach (oxymètre + fiche)</text><rect x="210" y="142" width="16" height="6" class="sv-step off"/><text x="230" y="149">step libre</text></g>`;
-  return s + `</svg>`;
+  return s + `</svg><div class="legende" style="justify-content:center">${legRond("var(--pD)","pratiquant")}${legRond("var(--pG)","coach (oxymètre + fiche)")}<span><i style="width:26px;height:10px;border-radius:3px;border:1.5px solid var(--muted);background:var(--chip);opacity:.45"></i>step libre</span></div>`;
 }
 function svgSeries(arr, rec){
   const r = rec === undefined ? 2 : rec;
   const total = arr.reduce((a,b)=>a+b,0) + r*(arr.length-1);
   const W = 300, sc = W/total;
-  let x = 10, s = `<svg viewBox="0 0 320 60" class="svgw" role="img" aria-label="Séries d’effort">`;
+  let x = 10, s = `<svg viewBox="0 -6 326 66" class="svgw" role="img" aria-label="Séries d’effort">`;
   arr.forEach((d,i) => {
     s += `<rect x="${x}" y="16" width="${d*sc}" height="18" rx="3" fill="var(--accent)"/><text x="${x + d*sc/2}" y="28" text-anchor="middle" class="sv-lw">${d} min</text>`;
     s += `<path d="M${x+d*sc} 12 l0 26" stroke="var(--warn)" stroke-width="2"/><text x="${x+d*sc}" y="48" text-anchor="middle" class="sv-l">FC</text>`;
@@ -664,7 +664,7 @@ function svgFiliere(key){
   const F = FORMATS[key];
   const tot = k => F[k].e.reduce((a,b)=>a+b,0) + F[k].r*(F[k].e.length-1);
   const T = Math.max(tot("A"), tot("B")), sc = 260/T;
-  let s = `<svg viewBox="0 0 320 96" class="svgw" role="img" aria-label="Formats des filières A et B">`;
+  let s = `<svg viewBox="0 0 320 102" class="svgw" role="img" aria-label="Formats des filières A et B">`;
   ["A","B"].forEach((k,j) => {
     const y = 18 + j*40; let x = 44;
     s += `<text x="6" y="${y+13}" class="sv-b" fill="${FILIERES[k].c}">${k}</text>`;
@@ -680,20 +680,19 @@ function svgFiliere(key){
   return s + `</svg>`;
 }
 function svgCurseurs(){
-  let s = `<svg viewBox="0 0 320 120" class="svgw" role="img" aria-label="Curseurs d’intensité">`;
+  let s = `<svg viewBox="0 0 320 106" class="svgw" role="img" aria-label="Curseurs d’intensité">`;
   const exA = {H:1,B:2,P:2,A:1}, exB = {H:0,B:1,P:0,A:2};
   CURSEURS.forEach((c,i) => {
     const y = 10 + i*24;
     s += `<text x="4" y="${y+12}" class="sv-l">${c.k} · ${c.nom}</text>`;
     for(let n=0;n<3;n++){
-      const x = 130 + n*30;
+      const x = 146 + n*30;
       s += `<rect x="${x}" y="${y}" width="26" height="16" rx="3" class="sv-cell"/><text x="${x+13}" y="${y+12}" text-anchor="middle" class="sv-l">${n}</text>`;
     }
-    s += `<circle cx="${130 + exA[c.k]*30 + 13}" cy="${y+8}" r="9" fill="none" stroke="${FILIERES.A.c}" stroke-width="2"/>`;
-    s += `<circle cx="${130 + exB[c.k]*30 + 13}" cy="${y+8}" r="6" fill="none" stroke="${FILIERES.B.c}" stroke-width="2" stroke-dasharray="3 2"/>`;
+    s += `<circle cx="${146 + exA[c.k]*30 + 13}" cy="${y+8}" r="9" fill="none" stroke="${FILIERES.A.c}" stroke-width="2"/>`;
+    s += `<circle cx="${146 + exB[c.k]*30 + 13}" cy="${y+8}" r="6" fill="none" stroke="${FILIERES.B.c}" stroke-width="2" stroke-dasharray="3 2"/>`;
   });
-  s += `<text x="232" y="30" class="sv-l" fill="${FILIERES.A.c}">● A : H1 B2 P2 A1 = 6</text><text x="232" y="48" class="sv-l" fill="${FILIERES.B.c}">◌ B : H0 B1 P0 A2 = 3</text>`;
-  return s + `</svg>`;
+  return s + `</svg><div class="legende" style="justify-content:center"><span style="color:${FILIERES.A.c}">● A : H1 B2 P2 A1 = 6</span><span style="color:${FILIERES.B.c}">◌ B : H0 B1 P0 A2 = 3</span></div>`;
 }
 function htmlBloc(id){
   const b = BLOCS.find(x => x.id === id); let c = 0;
@@ -710,7 +709,7 @@ function schema(spec){
   if(t === "curseurs") return svgCurseurs();
   if(t === "series") return svgSeries(a.split(",").map(Number), a === "12" || a === "6,3" ? 1 : a === "1,1,1" ? 0.5 : 2);
   if(t === "filieres") return svgFiliere(a);
-  if(t === "pas") return `<div class="minipas">` + a.split(",").map(n => { const p = pasById(+n); return `<figure>${svgPas(p,140)}<figcaption>${p.id}. ${esc(p.nom)}</figcaption></figure>`; }).join("") + `</div>`;
+  if(t === "pas") return `<div class="minipas">` + a.split(",").map(n => { const p = pasById(+n); return `<figure>${svgPas(p,140)}<figcaption>${p.id}. ${esc(p.nom)}</figcaption></figure>`; }).join("") + `</div>` + LEG_PAS;
   if(t === "bloc") return a.split(",").map(n => htmlBloc(+n)).join("");
   return "";
 }
